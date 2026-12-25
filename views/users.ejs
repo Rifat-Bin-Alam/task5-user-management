@@ -1,0 +1,163 @@
+<%- include('partials/header') %>
+
+<nav class="navbar navbar-expand-sm bg-white border-bottom">
+  <div class="container">
+    <a class="navbar-brand app-brand fs-5" href="/users">USER MANAGER</a>
+    <div class="d-flex align-items-center gap-3 ms-auto">
+      <div class="text-end d-none d-sm-block">
+        <div class="small fw-semibold lh-sm"><%= currentUser.name %></div>
+        <div class="text-muted small lh-sm"><%= currentUser.email %></div>
+      </div>
+      <form method="POST" action="/logout" class="m-0">
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h4 fw-semibold mb-0">Users</h1>
+    <span class="text-muted small"><%= users.length %> total</span>
+  </div>
+
+  <% if (notice) { %>
+    <div class="alert alert-<%= notice.type %> alert-dismissible py-2 px-3 small" role="alert">
+      <%= notice.text %>
+      <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% } %>
+
+  <div class="card border shadow-sm">
+    <form id="usersForm" method="POST">
+      <div class="toolbar-bar d-flex flex-wrap align-items-center gap-2 p-2 px-3">
+        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" title="Block selected users">
+          <button
+            type="submit"
+            formaction="/users/block"
+            id="btnBlock"
+            class="btn btn-outline-primary btn-sm"
+            disabled
+          >
+            <i class="bi bi-lock me-1"></i>Block
+          </button>
+        </span>
+
+        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" title="Unblock selected users">
+          <button
+            type="submit"
+            formaction="/users/unblock"
+            id="btnUnblock"
+            class="btn btn-outline-secondary btn-sm"
+            disabled
+            aria-label="Unblock selected users"
+          >
+            <i class="bi bi-unlock"></i>
+          </button>
+        </span>
+
+        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" title="Delete selected users">
+          <button
+            type="submit"
+            formaction="/users/delete"
+            id="btnDelete"
+            class="btn btn-outline-danger btn-sm"
+            disabled
+            aria-label="Delete selected users"
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+        </span>
+
+        <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" title="Delete all unverified users">
+          <button
+            type="submit"
+            formaction="/users/delete-unverified"
+            id="btnDeleteUnverified"
+            class="btn btn-outline-danger btn-sm"
+            <%= hasUnverified ? '' : 'disabled' %>
+            aria-label="Delete all unverified users"
+          >
+            <i class="bi bi-person-x"></i>
+          </button>
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 users-table">
+          <thead class="table-light">
+            <tr>
+              <th class="checkbox-col">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="selectAll"
+                  aria-label="Select all users"
+                />
+              </th>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Last login</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users.length === 0) { %>
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">No users found.</td>
+              </tr>
+            <% } %>
+            <% users.forEach((user) => { %>
+              <tr>
+                <td class="checkbox-col">
+                  <input
+                    type="checkbox"
+                    class="form-check-input user-checkbox"
+                    name="userIds"
+                    value="<%= user.id %>"
+                    aria-label="Select <%= user.email %>"
+                  />
+                </td>
+                <td>
+                  <span class="<%= user.status === 'blocked' ? 'user-name-blocked' : 'fw-medium' %>">
+                    <%= user.name %>
+                  </span>
+                  <% if (user.id === currentUser.id) { %>
+                    <span class="text-muted small ms-1">(you)</span>
+                  <% } %>
+                </td>
+                <td class="text-break"><%= user.email %></td>
+                <td>
+                  <% if (user.lastLogin) { %>
+                    <span
+                      class="last-login-time text-nowrap"
+                      data-timestamp="<%= user.lastLogin.toISOString() %>"
+                      title="<%= user.lastLogin.toISOString() %>"
+                    >
+                      <%= user.lastLogin.toLocaleString() %>
+                    </span>
+                  <% } else { %>
+                    <span class="text-muted">Never</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (user.status === 'active') { %>
+                    <span class="badge text-bg-success fw-normal">Active</span>
+                  <% } else if (user.status === 'blocked') { %>
+                    <span class="badge text-bg-danger fw-normal">Blocked</span>
+                  <% } else { %>
+                    <span class="badge text-bg-secondary fw-normal">Unverified</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+</main>
+
+<%- include('partials/footer', { includeUsersScript: true }) %>

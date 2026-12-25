@@ -1,0 +1,46 @@
+body {
+  background-color: #f8f9fa;
+  color: #212529;
+}
+
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.app-brand {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #0d6efd;
+  text-decoration: none;
+}
+
+.users-table th,
+.users-table td {
+  vertical-align: middle;
+  text-align: left;
+}
+
+.users-table th.checkbox-col,
+.users-table td.checkbox-col {
+  width: 44px;
+  text-align: center;
+}
+
+.user-name-blocked {
+  text-decoration: line-through;
+  color: #6c757d;
+}
+
+.toolbar-bar {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+}
