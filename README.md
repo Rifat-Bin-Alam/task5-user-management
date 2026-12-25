@@ -71,7 +71,7 @@ A simple, responsive user registration, authentication, and management web appli
    ```bash
    npm start
    ```
-   Open `http://localhost:3000`.
+   `npm start` applies any pending migrations first (the same `npm run migrate`), then starts the server. Already applied migrations are skipped. Open `http://localhost:3000`.
 
 ## Email Configuration
 
@@ -83,7 +83,25 @@ Email confirmation uses Nodemailer with SMTP credentials from `.env`:
 
 ## Deployment
 
-1. Provision a hosted MySQL 8 database (do not point a deployed app to `localhost`).
-2. Set the environment variables (`SESSION_SECRET`, `APP_URL`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL`, and `SMTP_*`) on your hosting provider.
-3. Run `npm run migrate` against the hosted database so the `users` table and `users_email_unique` index are created.
-4. Start the app with `npm start`.
+### Railway
+
+1. Add a MySQL database to the Railway project (do not point a deployed app to `localhost`).
+2. On the app service, set `SESSION_SECRET`, `APP_URL` (the app's public URL), `DB_SSL=true`, `SMTP_*`, `EMAIL_FROM`, and the database variables. Use `DB_SSL=true` on Railway: without TLS, MySQL 8+ logins can fail after a database restart with a `caching_sha2_password` / RSA public key error. Reference the MySQL service for the database variables (replace `MySQL` if your service has another name):
+   ```env
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   ```
+3. Deploy. Railway runs `npm start`, which runs `npm run migrate` and only then `node server.js`. There is no manual migration step.
+
+Leave the service's **Custom Start Command** empty. A command such as `node server.js` would skip the migrations.
+
+**If a migration fails**, `npm start` exits with an error and the server does not start. The reason is in the deployment logs, above the npm error. Fix it and redeploy. MySQL does not roll back table changes, so a migration that stopped halfway may need cleanup before it can run again.
+
+The startup migration assumes a single replica. With several replicas starting at once, move `npm run migrate` to Railway's pre-deploy command.
+
+### Other hosts
+
+Set the same environment variables and use `npm start`.
