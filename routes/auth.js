@@ -2,7 +2,8 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const { getUniqIdValue } = require('../utils/uniqId');
-const { sendConfirmationEmail } = require('../utils/mailer');
+const { sendConfirmationEmail, getTransport } = require('../utils/mailer');
+const { getAppUrl } = require('../utils/appUrl');
 const { destroySessionAndRedirect } = require('../middleware/auth');
 
 const router = express.Router();
@@ -104,18 +105,21 @@ router.post('/register', async (req, res, next) => {
       confirmationToken: token,
     });
 
-    const appUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
-    const confirmUrl = `${appUrl}/confirm/${token}`;
+    const confirmUrl = `${getAppUrl(req)}/confirm/${token}`;
 
-    // Send confirmation email asynchronously without blocking registration
-    sendConfirmationEmail(user.email, user.name, confirmUrl).catch((err) => {
-      console.error('Failed to send confirmation email:', err.message);
-    });
+    // Send confirmation email asynchronously without blocking registration.
+    // The mailer logs and records failures itself.
+    sendConfirmationEmail(user.id, user.email, user.name, confirmUrl);
 
-    req.session.flash = {
-      type: 'success',
-      text: 'Registration successful! Please check your email to confirm your account. You can log in now.',
-    };
+    req.session.flash = getTransport()
+      ? {
+          type: 'success',
+          text: 'Registration successful! You can log in now. We are sending a confirmation link to your email; check spam if it does not arrive.',
+        }
+      : {
+          type: 'warning',
+          text: 'Registration successful, but the confirmation email could not be sent because email is not set up on the server. You can still log in.',
+        };
     return res.redirect('/login');
   } catch (err) {
     if (isDuplicateEmailError(err)) {

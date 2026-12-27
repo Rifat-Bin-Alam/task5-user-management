@@ -79,7 +79,22 @@ Email confirmation uses Nodemailer with SMTP credentials from `.env`:
 
 - **Testing with Ethereal:** Create a free account at https://ethereal.email and use `SMTP_HOST=smtp.ethereal.email`, `SMTP_PORT=587`, `SMTP_SECURE=false`, plus the generated `SMTP_USER` and `SMTP_PASS`.
 - **Gmail (testing):** Use `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, your Gmail address in `SMTP_USER`, and a Gmail App Password in `SMTP_PASS`.
-- If SMTP variables are left blank, the app logs a warning on the server instead of faking email delivery.
+- If neither SMTP nor `BREVO_API_KEY` is set, registration still works, and the app says the email could not be sent.
+- Send failures are logged as `Confirmation email FAILED` with the user id and the provider's error. Passwords, tokens and addresses are not logged.
+
+### Email on Railway
+
+Railway blocks outbound SMTP on the Free, Trial and Hobby plans, so Gmail SMTP times out there. Choose one:
+
+- **Pro plan:** keep the Gmail `SMTP_*` variables and redeploy.
+- **Any plan:** send over HTTPS with [Brevo](https://www.brevo.com) (free tier):
+  1. In Brevo, verify the address you send from (Senders). A Gmail address works, but such mail may land in spam.
+  2. Create an API key (SMTP & API, then API Keys). If Brevo's authorised IPs protection is on, turn it off for API keys, because Railway's outbound IP is not fixed.
+  3. On the app service set `BREVO_API_KEY` and set `EMAIL_FROM` to the verified address.
+
+`BREVO_API_KEY` takes priority over SMTP when both are set.
+
+Confirmation links use `APP_URL` (for example `https://your-app.up.railway.app`). If it is empty or points to `localhost` on Railway, the app uses the service's `RAILWAY_PUBLIC_DOMAIN`.
 
 ## Deployment
 

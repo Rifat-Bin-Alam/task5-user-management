@@ -2,6 +2,8 @@ const express = require('express');
 const User = require('../models/User');
 const { requireAuth, destroySessionAndRedirect } = require('../middleware/auth');
 
+const { hasEmailFailed } = require('../utils/mailer');
+
 const router = express.Router();
 
 router.use(requireAuth);
@@ -29,7 +31,14 @@ router.get('/users', async (req, res, next) => {
       users,
       currentUser: req.currentUser,
       hasUnverified,
-      notice: res.locals.flash || null,
+      notice:
+        res.locals.flash ||
+        (req.currentUser.status === 'unverified' && hasEmailFailed(req.currentUser.id)
+          ? {
+              type: 'warning',
+              text: 'We could not send your confirmation email. Please contact the administrator.',
+            }
+          : null),
     });
   } catch (err) {
     return next(err);

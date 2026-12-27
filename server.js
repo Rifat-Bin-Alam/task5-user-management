@@ -5,6 +5,8 @@ const session = require('express-session');
 const sequelize = require('./config/database');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
+const { getTransport } = require('./utils/mailer');
+const { describeError, stackFrames } = require('./utils/logSafe');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -57,7 +59,8 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, _next) => {
-  console.error('Server error:', err);
+  console.error(`Server error on ${req.method} ${req.route ? req.route.path : '(no route)'}: ${describeError(err)}`);
+  console.error(stackFrames(err));
 
   const isDbError =
     err.name && (err.name.startsWith('Sequelize') || err.name === 'ConnectionError');
@@ -79,6 +82,7 @@ async function startServer() {
     console.log('Connected to MySQL database.');
     app.listen(PORT, () => {
       console.log(`Server running at http://localhost:${PORT}`);
+      console.log(`Email transport: ${getTransport() || 'NOT CONFIGURED (confirmation emails will fail)'}`);
     });
   } catch (err) {
     console.error('Failed to connect to MySQL:', err.message);
