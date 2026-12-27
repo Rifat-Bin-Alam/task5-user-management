@@ -1,4 +1,4 @@
-# Task #5 — User Management Web Application
+#  — User Management Web Application
 
 A simple, responsive user registration, authentication, and management web application built for Task #5.
 
